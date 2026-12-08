@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ActivationApi/ActivationApi.csproj" />
+  <Project Path="DatabaseLibrary/DatabaseLibrary.csproj" Id="05b87636-6e3c-455f-9eb8-4be5c943533c" />
+  <Project Path="Listok/Listok.csproj" />
+</Solution>
