@@ -1,0 +1,24 @@
+﻿<Window x:Class="LabWork11.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:LabWork11"
+        mc:Ignorable="d"
+        Title="WindowsAuth" Height="450" Width="800" Loaded="Window_Loaded">
+    <StackPanel>
+        <DockPanel LastChildFill="True" Height="50">
+            <TextBlock VerticalAlignment="Center">Сведения об учетной записи</TextBlock>
+            <TextBox x:Name="AccountInfoTextBox" IsReadOnly="True" AcceptsReturn="True"/>
+        </DockPanel>
+        <DockPanel LastChildFill="True" Height="50">
+            <TextBlock VerticalAlignment="Center">Информация об аутентифицированном пользователе</TextBlock>
+            <TextBox x:Name="AuthInfoTextBox" IsReadOnly="True" AcceptsReturn="True"/>
+        </DockPanel>
+        <Button Click="SecretInfoButton_Click">Получить секретную информацию</Button>
+        <Button Click="Button_Click">Кнопка для крутых</Button>
+        <Image x:Name="MemeImage" Source="/Images/meme.png" Visibility="Hidden"/>
+
+
+    </StackPanel>
+</Window>

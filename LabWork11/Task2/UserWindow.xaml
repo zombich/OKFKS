@@ -1,0 +1,27 @@
+﻿<Window x:Class="Task2.UserWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Task2"
+        mc:Ignorable="d"
+        Title="UserWindow" Height="450" Width="800" Loaded="Window_Loaded">
+    <StackPanel>
+        <TextBlock x:Name="InfoTextBlock"/>
+        <DockPanel LastChildFill="True">
+            <TextBlock>Логин пользователя:</TextBlock>
+            <TextBox x:Name="LoginTextBox"/>
+        </DockPanel>
+        <DockPanel LastChildFill="True">
+            <TextBlock>Роль:</TextBlock>
+            <TextBox x:Name="RoleTextBox"/>
+        </DockPanel>
+        <Button Click="RemoveUserButton_Click">Удалить пользователя</Button>
+        <Button Click="ChangeRoleButton_Click">Обновить роль пользователя</Button>
+        <DockPanel LastChildFill="True">
+            <TextBlock>Новый пароль:</TextBlock>
+            <PasswordBox x:Name="UserPasswordBox"/>
+        </DockPanel>
+        <Button Click="UpdateUserPasswordButton_Click">Сменить пароль</Button>
+    </StackPanel>
+</Window>

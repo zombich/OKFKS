@@ -2,7 +2,7 @@
 using System.Data;
 using System.Windows;
 
-namespace PractWork11
+namespace Task3
 {
     /// <summary>
     /// Interaction logic for App.xaml
