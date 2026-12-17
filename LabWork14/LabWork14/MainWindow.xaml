@@ -1,0 +1,40 @@
+﻿<Window x:Class="LabWork14.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:LabWork14"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal">
+            <TextBlock Text="Мой порт:" VerticalAlignment="Center"/>
+            <TextBox x:Name="ListenPortBox" Width="70"/>
+            <TextBlock Text="Порт собеседника:" VerticalAlignment="Center"/>
+            <TextBox x:Name="TargetPortBox" Width="70"/>
+            <TextBlock Text="Имя:" VerticalAlignment="Center"/>
+            <TextBox x:Name="UsernameTextBox" Width="70"/>
+            <Button x:Name="StartServerButton" Content="Подключиться" Click="StartServer_Click"/>
+        </StackPanel>
+
+        <DockPanel Grid.Row="1">
+            <TextBlock Text="Ключ:" VerticalAlignment="Center"/>
+            <TextBox x:Name="KeyTextBox"/>
+        </DockPanel>
+
+        <TextBox Grid.Row="2" x:Name="ChatTextBox" IsReadOnly="True" TextWrapping="Wrap"
+                 VerticalScrollBarVisibility="Auto" Background="#F8FAFC" Padding="8" Margin="0,0,0,10"/>
+
+        <DockPanel Grid.Row="3">
+            <Button Content="Отправить" DockPanel.Dock="Right" Click="SendMessage_Click"/>
+            <TextBox x:Name="MessageBoxInput" VerticalContentAlignment="Center"/>
+        </DockPanel>
+    </Grid>
+</Window>

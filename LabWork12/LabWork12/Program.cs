@@ -1,41 +1,106 @@
+using LabWork12.Models;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+var key = new SymmetricSecurityKey(
+    Encoding.ASCII.GetBytes(builder.Configuration["Jwt:Key"]!));
+
+builder.Services.AddAuthorization();
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = key,
+        ValidateIssuer = true,
+        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+        ValidateAudience = true,
+        ValidAudience = builder.Configuration["Jwt:Audience"],
+        RequireExpirationTime = true,
+        ValidateLifetime = true,
+        RequireSignedTokens = true,
+        ValidAlgorithms = [
+                SecurityAlgorithms.HmacSha256
+            ],
+        ClockSkew = TimeSpan.FromSeconds(30)
+    };
+});
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
+app.UseAuthentication();
+app.UseAuthorization();
 
-app.UseHttpsRedirection();
-
-var summaries = new[]
+var users = new List<User>
 {
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
+    new User { Id = 1, Username = "admin", Password = "12345", Role = "Admin" },
+    new User { Id = 2, Username = "ivan", Password = "12345", Role = "User" }
 };
 
-app.MapGet("/weatherforecast", () =>
+app.MapPost("/login", (string username, string password, IConfiguration config) =>
 {
-    var forecast = Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+    var user = users.FirstOrDefault(u => u.Username == username && u.Password == password);
+    if (user == null)
+        return Results.Unauthorized();
+
+
+    var token = CreateToken(config, user);
+    return Results.Ok(new
+    {
+        token
+    });
+});
+
+app.MapGet("/admin", [Authorize(Roles = "Admin")] (HttpContext context) =>
+{
+    var name = context.User.Identity?.Name;
+    var role = context.User.FindFirst(ClaimTypes.Role)?.Value;
+    return Results.Ok(new
+    {
+        Username = name,
+        Role = role
+    });
+});
+
+app.MapGet("/user", [Authorize(Roles = "User")] (HttpContext context) =>
+{
+    var name = context.User.Identity?.Name;
+    var role = context.User.FindFirst(ClaimTypes.Role)?.Value;
+    return Results.Ok(new
+    {
+        Username = name,
+        Role = role
+    });
+});
 
 app.Run();
 
-internal record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
+static string CreateToken(IConfiguration configuration, User user)
 {
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+    var claims = new[]
+    {
+        new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+        new Claim(ClaimTypes.Name, user.Username),
+        new Claim(ClaimTypes.Role, user.Role)
+    };
+
+    var key = new SymmetricSecurityKey(
+        Encoding.ASCII.GetBytes(configuration["Jwt:Key"]!));
+
+    var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+    var token = new JwtSecurityToken(
+        issuer: configuration["Jwt:Issuer"],
+        audience: configuration["Jwt:Audience"],
+        claims: claims,
+        expires: DateTime.UtcNow.AddMinutes(30),
+        signingCredentials: credentials);
+
+    return new JwtSecurityTokenHandler().WriteToken(token);
 }

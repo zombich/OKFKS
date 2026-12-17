@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="ApiOAuth/ApiOAuth.csproj" Id="16a3afaf-a8d2-432a-8af5-7b5deff26849" />
   <Project Path="LabWork12/LabWork12.csproj" />
+  <Project Path="WebApiTask3/WebApiTask3.csproj" Id="e8cea5ad-fead-4357-ba35-a2b25ed2c0a1" />
 </Solution>

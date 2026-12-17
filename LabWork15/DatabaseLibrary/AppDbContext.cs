@@ -7,5 +7,6 @@ namespace DatabaseLibrary
 {
     public class AppDbContext : DbContext
     {
+        
     }
 }

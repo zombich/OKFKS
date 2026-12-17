@@ -1,0 +1,6 @@
+@ApiOAuth_HostAddress = http://localhost:5045
+
+GET {{ApiOAuth_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

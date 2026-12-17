@@ -1,0 +1,122 @@
+using Lab13.Context;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDbContext<AppDbContext>();
+
+var key = new SymmetricSecurityKey(
+    Encoding.ASCII.GetBytes(builder.Configuration["Jwt:Key"]!));
+
+builder.Services.AddAuthorization();
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = key,
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            RequireExpirationTime = true,
+            ValidateLifetime = true,
+            RequireSignedTokens = true,
+            ValidAlgorithms = new[] { SecurityAlgorithms.HmacSha256 },
+            ClockSkew = TimeSpan.FromSeconds(30)
+        };
+    });
+
+var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.EnsureCreated();
+}
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+
+var hasher = new PasswordHasher<User>();
+
+app.MapPost("/register", async (string username, string password, string role, AppDbContext db) =>
+{
+    if (await db.Users.AnyAsync(u => u.Username == username))
+        return Results.BadRequest("уже существует");
+
+    var user = new User
+    {
+        Username = username,
+        Role = role
+    };
+    user.PasswordHash = hasher.HashPassword(user, password);
+
+    db.Users.Add(user);
+    await db.SaveChangesAsync();
+
+    return Results.Ok(new
+    {
+        user.Id,
+        user.Username,
+        user.PasswordHash,
+        user.Role
+    });
+});
+
+app.MapPost("/login", async (string username, string password, AppDbContext db, IConfiguration config) =>
+{
+    var user = await db.Users.FirstOrDefaultAsync(u => u.Username == username);
+    if (user == null)
+        return Results.Unauthorized();
+
+    var result = hasher.VerifyHashedPassword(user, user.PasswordHash, password);
+    if (result == PasswordVerificationResult.Failed)
+        return Results.Unauthorized();
+
+    var token = CreateToken(config, user.Username, user.Role);
+    return Results.Ok(new
+    {
+        token
+    });
+});
+
+
+app.MapGet("/users", async (AppDbContext db) =>
+    await db.Users.ToListAsync());
+
+app.MapGet("/profile", [Authorize] (HttpContext context) =>
+    Results.Ok(new
+    {
+        Username = context.User.Identity?.Name,
+        Role = context.User.FindFirst(ClaimTypes.Role)?.Value
+    }));
+
+app.Run();
+
+static string CreateToken(IConfiguration configuration, string username, string role)
+{
+    var claims = new[]
+    {
+        new Claim(ClaimTypes.Name, username),
+        new Claim(ClaimTypes.Role, role)
+    };
+    var key = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(configuration["Jwt:Key"]!));
+    var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+    var token = new JwtSecurityToken(
+        issuer: configuration["Jwt:Issuer"],
+        audience: configuration["Jwt:Audience"],
+        claims: claims,
+        expires: DateTime.UtcNow.AddMinutes(30),
+        signingCredentials: credentials);
+    return new JwtSecurityTokenHandler().WriteToken(token);
+}
